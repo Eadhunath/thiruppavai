@@ -2,81 +2,80 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
     <title>Thiruppavai - Daily Verses</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="description" content="The 30 verses of Thiruppavai by Andal, one verse for each day of the Tamil month Margazhi.">
+    <meta property="og:title" content="Thiruppavai - Daily Verses">
+    <meta property="og:description" content="The 30 verses of Thiruppavai by Andal, one verse for each day of the Tamil month Margazhi.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://eadhunath.github.io/thiruppavai/">
+    <meta property="og:image" content="https://eadhunath.github.io/thiruppavai/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Thiruppavai of Andal, written in gold Tamil script over a dawn sky.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Thiruppavai - Daily Verses">
+    <meta name="twitter:description" content="The 30 verses of Thiruppavai by Andal, one verse for each day of the Tamil month Margazhi.">
+    <meta name="twitter:image" content="https://eadhunath.github.io/thiruppavai/og.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil&family=Noto+Serif&family=Noto+Serif+Devanagari&family=Noto+Serif+Tamil:wght@600&display=swap">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>திருப்பாவை</h1>
-            <h2>Thiruppavai</h2>
-            <p class="subtitle">Sacred verses by Andal</p>
-        </header>
-
-        <div class="date-info">
-            <p id="dateInfo">Loading...</p>
-        </div>
-
-        <div class="language-selector">
-            <label for="languageSelect">Language:</label>
-            <select id="languageSelect" aria-label="Select display language">
-                <option value="english">English Transliteration</option>
-                <option value="tamil">தமிழ் (Tamil)</option>
-                <option value="sanskrit">संस्कृत (Sanskrit)</option>
-            </select>
-            <div class="source-credits">
-                Source: <a href="https://prapatti.com" target="_blank" rel="noopener">prapatti.com</a>
-                (<a href="https://prapatti.com/slokas/tamil/naalaayiram/aandaal/tiruppaavai.pdf" target="_blank" rel="noopener">Tamil</a>,
-                <a href="https://prapatti.com/slokas/sanskrit/naalaayiram/aandaal/tiruppaavai.pdf" target="_blank" rel="noopener">Sanskrit</a>,
-                <a href="https://prapatti.com/slokas/english/naalaayiram/aandaal/tiruppaavai.pdf" target="_blank" rel="noopener">English</a>)
-            </div>
-        </div>
-
-        <div class="verse-selector">
-            <button id="prevBtn" class="nav-btn" aria-label="Previous verse">&larr; Previous</button>
-            <div class="verse-today-group">
-                <div class="verse-number-display">
-                    <label for="verseSelect">Verse:</label>
-                    <select id="verseSelect" aria-label="Select verse">
-                        <!-- Options will be populated by JavaScript -->
-                    </select>
+    <div class="top">
+        <div class="top-main">
+            <header>
+                <h1 lang="ta">திருப்பாவை</h1>
+                <p class="title-en">Thiruppavai of Andal</p>
+                <p id="dateInfo" class="date-info">Loading...</p>
+            </header>
+            <div class="toolbar">
+                <div class="languages" role="radiogroup" aria-label="Language">
+                    <span id="languageThumb" class="thumb" aria-hidden="true"></span>
+                    <label><input type="radio" name="language" value="tamil"><span lang="ta">தமிழ்</span></label>
+                    <label><input type="radio" name="language" value="sanskrit"><span lang="sa">संस्कृत</span></label>
+                    <label><input type="radio" name="language" value="english"><span>English</span></label>
                 </div>
-                <button id="todayBtn" class="nav-btn today-btn" aria-label="Go to today's verse">Today</button>
-            </div>
-            <button id="nextBtn" class="nav-btn" aria-label="Next verse">Next &rarr;</button>
-        </div>
-
-        <div class="verse-content">
-            <div class="language-section tamil-section" data-language="tamil">
-                <div id="tamilVerse" class="verse-text">
-                    <!-- Tamil verse will be loaded here -->
-                </div>
-            </div>
-
-            <div class="language-section sanskrit-section" data-language="sanskrit">
-                <div id="sanskritVerse" class="verse-text">
-                    <!-- Sanskrit verse will be loaded here -->
-                </div>
-            </div>
-
-            <div class="language-section english-section" data-language="english">
-                <div id="englishVerse" class="verse-text">
-                    <!-- English verse will be loaded here -->
-                </div>
+                <button id="listenBtn" class="listen-btn" hidden><span aria-hidden="true">&#9654;</span> Listen</button>
             </div>
         </div>
-
-        <div id="mediaSection" class="media-section" style="display: none;">
-            <h3>Recitation Resources</h3>
-            <div id="audioContainer" class="media-container"></div>
-            <div id="videoContainer" class="media-container"></div>
-        </div>
-
-        <footer>
-            <p>Margazhi - December to January</p>
-        </footer>
+        <section id="player" class="player" aria-label="Recitation">
+            <div id="playerFrame"></div>
+            <p class="player-credit">K. Malola Kannan, N. S. Ranganathan (Amutham Music)</p>
+        </section>
     </div>
+
+    <main>
+        <article>
+            <h2 id="verseTitle" class="sr-only"></h2>
+            <div class="language-section" data-language="tamil" lang="ta">
+                <div id="tamilVerse" class="verse-text"></div>
+            </div>
+            <div class="language-section" data-language="sanskrit" lang="sa">
+                <div id="sanskritVerse" class="verse-text"></div>
+            </div>
+            <div class="language-section" data-language="english" lang="ta-Latn">
+                <div id="englishVerse" class="verse-text"></div>
+            </div>
+        </article>
+    </main>
+
+    <nav class="dock" aria-label="Verse navigation">
+        <button id="prevBtn" class="icon-btn" aria-label="Previous verse">&larr;</button>
+        <button id="verseBtn" class="today-btn verse-btn" aria-haspopup="dialog"></button>
+        <button id="todayBtn" class="today-btn" aria-label="Go to today's verse">Today</button>
+        <button id="closePlayer" class="today-btn" aria-label="Stop and close the player"><span aria-hidden="true">&#9632;</span> Stop</button>
+        <button id="nextBtn" class="icon-btn" aria-label="Next verse">&rarr;</button>
+    </nav>
+    <dialog id="versePicker" class="sheet" aria-label="Choose a verse">
+        <div id="verseGrid" class="verse-grid"></div>
+    </dialog>
+    <p class="source">Text source: <a href="https://prapatti.com" target="_blank" rel="noopener">prapatti.com</a></p>
 
     <script src="js/verses.js"></script>
     <script src="js/app.js"></script>

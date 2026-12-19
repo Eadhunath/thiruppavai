@@ -3,6 +3,22 @@
 let currentVerseIndex = 0;
 let currentLanguage = localStorage.getItem('selectedLanguage') || 'english';
 
+const RECITATION_ID = 'tqrJueDJ1II';
+// Start of each verse in whole seconds, then the end of verse 30
+const VERSE_TIMES = [
+  61, 118, 148, 205, 232, 259, 284, 313, 342, 369,
+  397, 425, 453, 480, 508, 538, 594, 619, 673, 700,
+  725, 753, 780, 834, 888, 913, 940, 995, 1022, 1080,
+  1139
+];
+
+function recitationUrl(verse) {
+  const start = VERSE_TIMES[verse.number - 1];
+  const end = VERSE_TIMES[verse.number];
+  if (start === undefined || end === undefined) return null;
+  return `https://www.youtube.com/embed/${RECITATION_ID}?start=${start}&end=${end}`;
+}
+
 // Initialize the application
 document.addEventListener('DOMContentLoaded', function() {
   initializeVerseSelector();
@@ -59,22 +75,45 @@ function updateDateInfo(text) {
   document.getElementById('dateInfo').textContent = text;
 }
 
-// Initialize verse selector dropdown
+// Build the grid of verse numbers in the picker
 function initializeVerseSelector() {
-  const select = document.getElementById('verseSelect');
+  const grid = document.getElementById('verseGrid');
+  const today = getMargazhiDay(new Date());
   verses.forEach((verse, index) => {
-    const option = document.createElement('option');
-    option.value = index;
-    option.textContent = verse.number;
-    select.appendChild(option);
+    const button = document.createElement('button');
+    button.textContent = verse.number;
+    button.setAttribute('aria-label', `Verse ${verse.number}`);
+    if (verse.number === today) {
+      button.insertAdjacentHTML('beforeend', '<small>Today</small>');
+      button.setAttribute('aria-label', `Verse ${verse.number}, today`);
+    }
+    button.addEventListener('click', () => {
+      currentVerseIndex = index;
+      displayVerse(index);
+      document.getElementById('versePicker').close();
+    });
+    grid.appendChild(button);
   });
+}
+
+// Each edge of the thumb moves at its own speed, so the thumb stretches
+function moveLanguageThumb() {
+  const group = document.querySelector('.languages');
+  const thumb = document.getElementById('languageThumb');
+  const label = group.querySelector('input:checked').parentElement;
+  const left = label.offsetLeft;
+  group.dataset.dir = left > parseFloat(thumb.style.left) ? 'right' : 'left';
+  thumb.style.left = `${left}px`;
+  thumb.style.right = `${group.clientWidth - left - label.offsetWidth}px`;
 }
 
 // Initialize language selector
 function initializeLanguageSelector() {
-  const select = document.getElementById('languageSelect');
-  select.value = currentLanguage;
+  document.querySelector(`input[name="language"][value="${currentLanguage}"]`).checked = true;
   updateLanguageDisplay();
+  moveLanguageThumb();
+  document.fonts.ready.then(moveLanguageThumb);
+  window.addEventListener('resize', moveLanguageThumb);
 }
 
 // Update which language section is displayed
@@ -96,6 +135,7 @@ function handleLanguageChange(event) {
   currentLanguage = event.target.value;
   localStorage.setItem('selectedLanguage', currentLanguage);
   updateLanguageDisplay();
+  moveLanguageThumb();
 }
 
 // Display the selected verse
@@ -107,22 +147,24 @@ function displayVerse(index) {
 
   const verse = verses[index];
 
+  document.getElementById('verseTitle').textContent = `Pasuram ${verse.number} of ${verses.length}`;
+
   // Update verse content
   document.getElementById('tamilVerse').innerHTML = formatVerseText(verse.tamil);
   document.getElementById('sanskritVerse').innerHTML = formatVerseText(verse.sanskrit);
   document.getElementById('englishVerse').innerHTML = formatVerseText(verse.english);
 
-  // Update verse selector dropdown
-  document.getElementById('verseSelect').value = index;
+  document.getElementById('verseBtn').textContent = `Verse ${verse.number}`;
+  document.querySelectorAll('#verseGrid button').forEach((button, i) => {
+    if (i === index) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  });
 
   // Update navigation button states
   updateNavigationButtons();
 
-  // Handle media section
-  updateMediaSection(verse);
-
-  // Scroll to top
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  closePlayer();
+  document.querySelector('main').scrollTop = 0;
 }
 
 // Format verse text (preserve line breaks)
@@ -134,43 +176,19 @@ function formatVerseText(text) {
   }).join('');
 }
 
-// Update media section if audio/video exists
-function updateMediaSection(verse) {
-  const mediaSection = document.getElementById('mediaSection');
-  const audioContainer = document.getElementById('audioContainer');
-  const videoContainer = document.getElementById('videoContainer');
+// The player loads only on request; CSS class 'playing' shows it
+function openPlayer() {
+  const verse = verses[currentVerseIndex];
+  document.getElementById('playerFrame').innerHTML = `
+    <iframe src="${recitationUrl(verse)}&autoplay=1" title="Recitation of verse ${verse.number}"
+            allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  document.body.classList.add('playing');
+}
 
-  audioContainer.innerHTML = '';
-  videoContainer.innerHTML = '';
-
-  let hasMedia = false;
-
-  if (verse.audio) {
-    hasMedia = true;
-    audioContainer.innerHTML = `
-      <div class="media-item">
-        <h4>Audio Recitation</h4>
-        <audio controls>
-          <source src="${verse.audio}" type="audio/mpeg">
-          Your browser does not support the audio element.
-        </audio>
-      </div>
-    `;
-  }
-
-  if (verse.video) {
-    hasMedia = true;
-    videoContainer.innerHTML = `
-      <div class="media-item">
-        <h4>Video Recitation</h4>
-        <iframe width="560" height="315" src="${verse.video}"
-                frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen></iframe>
-      </div>
-    `;
-  }
-
-  mediaSection.style.display = hasMedia ? 'block' : 'none';
+function closePlayer() {
+  document.getElementById('playerFrame').innerHTML = '';
+  document.body.classList.remove('playing');
+  document.getElementById('listenBtn').hidden = !recitationUrl(verses[currentVerseIndex]);
 }
 
 // Update navigation button states
@@ -187,11 +205,32 @@ function setupEventListeners() {
   document.getElementById('prevBtn').addEventListener('click', goToPreviousVerse);
   document.getElementById('nextBtn').addEventListener('click', goToNextVerse);
   document.getElementById('todayBtn').addEventListener('click', goToTodayVerse);
-  document.getElementById('verseSelect').addEventListener('change', handleVerseSelect);
-  document.getElementById('languageSelect').addEventListener('change', handleLanguageChange);
+  document.getElementById('listenBtn').addEventListener('click', openPlayer);
+  document.getElementById('closePlayer').addEventListener('click', closePlayer);
+  const picker = document.getElementById('versePicker');
+  document.getElementById('verseBtn').addEventListener('click', () => {
+    picker.showModal();
+    picker.querySelector('[aria-current]').focus();
+  });
+  picker.addEventListener('click', e => { if (e.target === picker) picker.close(); });
+  document.querySelectorAll('input[name="language"]').forEach(radio => {
+    radio.addEventListener('change', handleLanguageChange);
+  });
+
+  // Swipe left or right on the page to change verse
+  let touchStart = null;
+  const page = document.querySelector('main');
+  page.addEventListener('touchstart', e => { touchStart = e.changedTouches[0]; }, { passive: true });
+  page.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStart.clientX;
+    const dy = e.changedTouches[0].clientY - touchStart.clientY;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    if (dx < 0) goToNextVerse(); else goToPreviousVerse();
+  }, { passive: true });
 
   // Keyboard navigation
   document.addEventListener('keydown', function(e) {
+    if (picker.open) return;
     if (e.key === 'ArrowLeft') {
       goToPreviousVerse();
     } else if (e.key === 'ArrowRight') {
@@ -230,7 +269,3 @@ function goToTodayVerse() {
   displayVerse(currentVerseIndex);
 }
 
-function handleVerseSelect(event) {
-  currentVerseIndex = parseInt(event.target.value);
-  displayVerse(currentVerseIndex);
-}
